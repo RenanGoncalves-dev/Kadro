@@ -1,0 +1,19 @@
+{
+  "name": "kadro-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Kadro — Plataforma gratuita e open source de diagramas, modelagem e documentação técnica.",
+  "license": "MIT",
+  "scripts": {
+    "dev": "pnpm --filter @kadro/web dev",
+    "build": "pnpm -r build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.10",
+    "typescript": "^5.8.2",
+    "vitest": "^3.1.1"
+  }
+}
