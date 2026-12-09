@@ -1,208 +1,109 @@
-import React, { useRef } from 'react';
+import { useRef } from 'react';
+import type { ChangeEvent } from 'react';
 import {
   Download,
+  FileText,
   Hand,
+  LayoutTemplate,
   Moon,
   MousePointer2,
   Redo2,
+  Sparkles,
   Sun,
   Undo2,
   Upload,
+  Waypoints,
 } from 'lucide-react';
 import { useEditorStore } from '@kadro/engine';
 import { useTheme } from './ThemeProvider';
+import { ToolbarButton } from './ToolbarButton';
+import { WorkspaceModeSwitcher } from './WorkspaceModeSwitcher';
+import type { WorkspaceModal, WorkspaceMode } from './workspace-types';
 
 interface TopBarProps {
+  mode: WorkspaceMode;
+  onModeChange: (mode: WorkspaceMode) => void;
+  onOpenModal: (modal: WorkspaceModal) => void;
   onExportKadro: () => void;
   onImportKadro: (file: File) => void;
 }
 
-export function TopBar({ onExportKadro, onImportKadro }: TopBarProps) {
+export function TopBar({
+  mode,
+  onModeChange,
+  onOpenModal,
+  onExportKadro,
+  onImportKadro,
+}: TopBarProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { theme, toggleTheme } = useTheme();
+  const document = useEditorStore((state) => state.document);
+  const renameDocument = useEditorStore((state) => state.renameDocument);
+  const activeTool = useEditorStore((state) => state.activeTool);
+  const setActiveTool = useEditorStore((state) => state.setActiveTool);
+  const canUndo = useEditorStore((state) => state.canUndo);
+  const canRedo = useEditorStore((state) => state.canRedo);
+  const undo = useEditorStore((state) => state.undo);
+  const redo = useEditorStore((state) => state.redo);
 
-  const document = useEditorStore((s) => s.document);
-  const renameDocument = useEditorStore((s) => s.renameDocument);
-  const activeTool = useEditorStore((s) => s.activeTool);
-  const setActiveTool = useEditorStore((s) => s.setActiveTool);
-  const canUndo = useEditorStore((s) => s.canUndo);
-  const canRedo = useEditorStore((s) => s.canRedo);
-  const undo = useEditorStore((s) => s.undo);
-  const redo = useEditorStore((s) => s.redo);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      onImportKadro(file);
-      e.target.value = '';
-    }
+  const handleFileChange = (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) onImportKadro(file);
+    event.target.value = '';
   };
 
   return (
     <header
-      className="flex h-12 shrink-0 items-center justify-between border-b px-3"
+      className="flex min-h-14 shrink-0 flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-1.5"
       style={{
         backgroundColor: 'var(--kadro-surface)',
         borderColor: 'var(--kadro-border)',
         color: 'var(--kadro-text)',
       }}
     >
-      {/* Left: Brand & Document Name */}
-      <div className="flex items-center gap-3 min-w-0">
-        <div className="flex items-center gap-2 font-semibold tracking-tight select-none">
-          <svg
-            width="24"
-            height="24"
-            viewBox="0 0 24 24"
-            fill="none"
-            aria-hidden="true"
-            className="shrink-0"
-          >
-            <rect
-              x="2.5"
-              y="2.5"
-              width="8"
-              height="8"
-              rx="2"
-              stroke="var(--kadro-accent)"
-              strokeWidth="2"
-            />
-            <rect
-              x="13.5"
-              y="13.5"
-              width="8"
-              height="8"
-              rx="2"
-              fill="var(--kadro-accent)"
-            />
-            <path
-              d="M10.5 6.5H17.5V13.5"
-              stroke="var(--kadro-accent-secondary)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
+      <div className="flex min-w-0 flex-1 items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="8" height="8" rx="2" stroke="var(--kadro-accent)" strokeWidth="2" />
+            <rect x="13.5" y="13.5" width="8" height="8" rx="2" fill="var(--kadro-accent)" />
+            <path d="M10.5 6.5H17.5V13.5" stroke="var(--kadro-accent-secondary)" strokeWidth="2" strokeLinecap="round" />
           </svg>
           <span className="text-sm">Kadro</span>
         </div>
-
         <span className="opacity-30">/</span>
-
         {document && (
           <input
             aria-label="Nome do diagrama"
             value={document.name}
-            onChange={(e) => renameDocument(e.target.value)}
-            className="w-56 truncate rounded px-2 py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500/40"
-            style={{
-              backgroundColor: 'transparent',
-              color: 'var(--kadro-text)',
-            }}
+            onChange={(event) => renameDocument(event.target.value)}
+            className="w-40 min-w-20 truncate rounded px-2 py-1 text-sm font-medium outline-none focus:ring-2 focus:ring-blue-500/40 lg:w-56"
+            style={{ backgroundColor: 'transparent', color: 'var(--kadro-text)' }}
           />
         )}
       </div>
 
-      {/* Center: Tool Mode & Undo/Redo */}
-      <div className="flex items-center gap-1">
-        <div
-          className="flex items-center rounded-md border p-0.5"
-          style={{ borderColor: 'var(--kadro-border)' }}
-        >
-          <button
-            type="button"
-            title="Selecionar e mover elementos (V)"
-            onClick={() => setActiveTool('select')}
-            className="flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors"
-            style={{
-              backgroundColor:
-                activeTool === 'select' ? 'var(--kadro-accent)' : 'transparent',
-              color: activeTool === 'select' ? '#ffffff' : 'var(--kadro-text-muted)',
-            }}
-          >
-            <MousePointer2 className="h-3.5 w-3.5" />
-            <span>Selecionar</span>
-          </button>
-          <button
-            type="button"
-            title="Mover área de trabalho (Segure Espaço)"
-            onClick={() => setActiveTool('pan')}
-            className="flex items-center gap-1.5 rounded px-2.5 py-1 text-xs font-medium transition-colors"
-            style={{
-              backgroundColor:
-                activeTool === 'pan' ? 'var(--kadro-accent)' : 'transparent',
-              color: activeTool === 'pan' ? '#ffffff' : 'var(--kadro-text-muted)',
-            }}
-          >
-            <Hand className="h-3.5 w-3.5" />
-            <span>Mover tela</span>
-          </button>
-        </div>
-
-        <div className="mx-2 h-5 w-px" style={{ backgroundColor: 'var(--kadro-border)' }} />
-
-        <button
-          type="button"
-          title="Desfazer (Ctrl+Z)"
-          disabled={!canUndo}
-          onClick={undo}
-          className="rounded p-1.5 transition-opacity hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/5"
-        >
-          <Undo2 className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          title="Refazer (Ctrl+Y / Ctrl+Shift+Z)"
-          disabled={!canRedo}
-          onClick={redo}
-          className="rounded p-1.5 transition-opacity hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/5"
-        >
-          <Redo2 className="h-4 w-4" />
-        </button>
+      <div className="flex items-center gap-1" role="toolbar" aria-label="Ferramentas do editor">
+        <ToolbarButton icon={MousePointer2} label="Selecionar (V)" active={activeTool === 'select'} onClick={() => setActiveTool('select')} />
+        <ToolbarButton icon={Hand} label="Mover tela (H)" active={activeTool === 'pan'} onClick={() => setActiveTool('pan')} />
+        <ToolbarButton icon={Waypoints} label="Conectar (C)" active={activeTool === 'connect'} onClick={() => setActiveTool('connect')} />
+        <span className="mx-1 h-5 w-px" style={{ backgroundColor: 'var(--kadro-border)' }} />
+        <ToolbarButton icon={Undo2} label="Desfazer (Ctrl+Z)" compact disabled={!canUndo} onClick={undo} />
+        <ToolbarButton icon={Redo2} label="Refazer (Ctrl+Y)" compact disabled={!canRedo} onClick={redo} />
+        <WorkspaceModeSwitcher mode={mode} onChange={onModeChange} />
       </div>
 
-      {/* Right: Import/Export & Theme */}
-      <div className="flex items-center gap-1.5">
-        <input
-          ref={fileInputRef}
-          type="file"
-          accept=".kadro,.json,application/json"
-          className="hidden"
-          onChange={handleFileChange}
-        />
-
-        <button
-          type="button"
-          title="Importar arquivo .kadro (JSON)"
-          onClick={() => fileInputRef.current?.click()}
-          className="flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium transition-colors hover:opacity-85"
-          style={{ borderColor: 'var(--kadro-border)' }}
-        >
-          <Upload className="h-3.5 w-3.5" />
-          <span>Importar</span>
+      <nav className="flex items-center gap-0.5" aria-label="Recursos do diagrama">
+        <input ref={fileInputRef} type="file" accept=".kadro,.json,application/json" className="hidden" onChange={handleFileChange} />
+        <ToolbarButton icon={Upload} label="Importar .kadro" compact onClick={() => fileInputRef.current?.click()} />
+        <ToolbarButton icon={LayoutTemplate} label="Templates e versões" compact disabled={!document} onClick={() => onOpenModal('templates')} />
+        <ToolbarButton icon={FileText} label="Documentação" compact disabled={!document} onClick={() => onOpenModal('documentation')} />
+        <ToolbarButton icon={Sparkles} label="IA local" compact onClick={() => onOpenModal('ai')} />
+        <ToolbarButton icon={Download} label="Exportar" disabled={!document} onClick={() => onOpenModal('export')} />
+        <button type="button" title="Exportar apenas o arquivo .kadro" aria-label="Exportar arquivo Kadro" disabled={!document} onClick={onExportKadro} className="hidden rounded px-1.5 py-1 text-[10px] font-semibold opacity-70 hover:opacity-100 disabled:opacity-30 2xl:block">
+          .kadro
         </button>
-
-        <button
-          type="button"
-          title="Exportar diagrama atual como .kadro (JSON)"
-          disabled={!document}
-          onClick={onExportKadro}
-          className="flex items-center gap-1.5 rounded border px-2.5 py-1 text-xs font-medium transition-colors hover:opacity-85 disabled:opacity-40"
-          style={{ borderColor: 'var(--kadro-border)' }}
-        >
-          <Download className="h-3.5 w-3.5" />
-          <span>Exportar .kadro</span>
-        </button>
-
-        <button
-          type="button"
-          title={theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'}
-          onClick={toggleTheme}
-          className="rounded p-1.5 transition-colors hover:bg-black/5 dark:hover:bg-white/5"
-          aria-label="Alternar tema"
-        >
-          {theme === 'light' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-        </button>
-      </div>
+        <ToolbarButton icon={theme === 'light' ? Moon : Sun} label={theme === 'light' ? 'Ativar tema escuro' : 'Ativar tema claro'} compact onClick={toggleTheme} />
+      </nav>
     </header>
   );
 }

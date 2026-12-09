@@ -1,0 +1,14 @@
+{
+    "name": "@kadro/desktop",
+    "version": "0.1.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "tauri:dev": "tauri dev",
+        "tauri:build": "tauri build",
+        "tauri:icons": "tauri icon src-tauri/icons/icon.svg"
+    },
+    "devDependencies": {
+        "@tauri-apps/cli": "^2.0.0"
+    }
+}

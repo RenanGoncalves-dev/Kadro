@@ -1,0 +1,47 @@
+{
+    "$schema": "https://schema.tauri.app/config/2",
+    "productName": "Kadro",
+    "version": "0.1.0",
+    "identifier": "dev.kadro.app",
+    "build": {
+        "beforeDevCommand": "pnpm --dir ../web dev --host 127.0.0.1",
+        "beforeBuildCommand": "pnpm --dir ../web build",
+        "devUrl": "http://127.0.0.1:5173",
+        "frontendDist": "../../web/dist"
+    },
+    "app": {
+        "windows": [
+            {
+                "label": "main",
+                "title": "Kadro",
+                "width": 1440,
+                "height": 900,
+                "minWidth": 900,
+                "minHeight": 600,
+                "resizable": true,
+                "fullscreen": false
+            }
+        ],
+        "security": {
+            "csp": "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' http://localhost:* http://127.0.0.1:*; object-src 'none'; base-uri 'self'"
+        }
+    },
+    "bundle": {
+        "active": true,
+        "targets": [
+            "deb",
+            "appimage",
+            "msi"
+        ],
+        "icon": [
+            "icons/32x32.png",
+            "icons/128x128.png",
+            "icons/128x128@2x.png",
+            "icons/icon.icns",
+            "icons/icon.ico"
+        ],
+        "category": "DeveloperTool",
+        "shortDescription": "Diagramas e documentação técnica offline",
+        "longDescription": "Kadro é um editor gratuito, open source e offline-first para diagramas, modelagem e documentação técnica."
+    }
+}

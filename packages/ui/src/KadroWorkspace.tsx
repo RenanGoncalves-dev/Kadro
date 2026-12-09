@@ -13,11 +13,14 @@ import {
   serializeDocumentToKadroJson,
   type StorageAdapter,
 } from '@kadro/storage';
+import { CodeSyncPanel } from './CodeSyncPanel';
 import { LeftSidebar } from './LeftSidebar';
 import { RightInspector } from './RightInspector';
 import { StatusBar } from './StatusBar';
 import { ThemeProvider } from './ThemeProvider';
 import { TopBar } from './TopBar';
+import { WorkspaceModals } from './WorkspaceModals';
+import type { WorkspaceModal, WorkspaceMode } from './workspace-types';
 
 interface KadroWorkspaceProps {
   storage: StorageAdapter;
@@ -25,6 +28,9 @@ interface KadroWorkspaceProps {
 
 export function KadroWorkspace({ storage }: KadroWorkspaceProps) {
   const canvasHostRef = useRef<HTMLDivElement | null>(null);
+  const svgRef = useRef<SVGSVGElement | null>(null);
+  const [mode, setMode] = useState<WorkspaceMode>('visual');
+  const [activeModal, setActiveModal] = useState<WorkspaceModal | null>(null);
   const [projects, setProjects] = useState<KadroProject[]>([]);
   const [activeProjectId, setActiveProjectId] = useState<EntityId | null>(null);
   const [documents, setDocuments] = useState<KadroDocument[]>([]);
@@ -38,6 +44,7 @@ export function KadroWorkspace({ storage }: KadroWorkspaceProps) {
   const loadDocument = useEditorStore((s) => s.loadDocument);
   const markSaved = useEditorStore((s) => s.markSaved);
   const fitToContent = useEditorStore((s) => s.fitToContent);
+  const focusNode = useEditorStore((s) => s.focusNode);
 
   const showNotice = useCallback((kind: 'info' | 'error', text: string) => {
     setNotice({ kind, text });
@@ -228,6 +235,12 @@ export function KadroWorkspace({ storage }: KadroWorkspaceProps) {
     showNotice('info', `Diagrama "${result.document.name}" importado.`);
   };
 
+  const handleFocusNode = (nodeId: EntityId) => {
+    if (mode === 'code') setMode('visual');
+    const rect = canvasHostRef.current?.getBoundingClientRect();
+    focusNode(nodeId, rect?.width ?? 900, rect?.height ?? 600);
+  };
+
   const handleFitToContent = () => {
     const rect = canvasHostRef.current?.getBoundingClientRect();
     if (!rect) return;
@@ -244,6 +257,9 @@ export function KadroWorkspace({ storage }: KadroWorkspaceProps) {
         }}
       >
         <TopBar
+          mode={mode}
+          onModeChange={setMode}
+          onOpenModal={setActiveModal}
           onExportKadro={handleExportKadro}
           onImportKadro={handleImportKadro}
         />
@@ -262,25 +278,46 @@ export function KadroWorkspace({ storage }: KadroWorkspaceProps) {
             onSelectDocument={handleSelectDocument}
             onCreateDocument={handleCreateDocument}
             onDeleteDocument={handleDeleteDocument}
+            onFocusNode={handleFocusNode}
           />
 
-          <main ref={canvasHostRef} className="relative flex-1 min-w-0">
-            <CanvasViewport />
+          <main className="relative flex min-w-0 flex-1">
+            {mode === 'code' && <CodeSyncPanel />}
+            {mode !== 'code' && (
+              <div
+                ref={canvasHostRef}
+                className={`relative min-w-0 flex-1 ${mode === 'split' ? 'border-l' : ''}`}
+                style={{ borderColor: 'var(--kadro-border)' }}
+              >
+                <CanvasViewport svgElementRef={svgRef} />
+              </div>
+            )}
+            {mode === 'split' && (
+              <div className="w-1/2 min-w-0">
+                <CodeSyncPanel />
+              </div>
+            )}
 
             {notice && (
               <div
                 role="status"
-                className={`absolute bottom-4 left-1/2 -translate-x-1/2 rounded-md px-3 py-1.5 text-xs font-medium text-white shadow-lg ${
-                  notice.kind === 'error' ? 'bg-red-600' : 'bg-slate-800'
-                }`}
+                className={`absolute bottom-4 left-1/2 -translate-x-1/2 rounded-md px-3 py-1.5 text-xs font-medium text-white shadow-lg ${notice.kind === 'error' ? 'bg-red-600' : 'bg-slate-800'
+                  }`}
               >
                 {notice.text}
               </div>
             )}
           </main>
 
-          <RightInspector />
+          <RightInspector onFocusNode={handleFocusNode} />
         </div>
+
+        <WorkspaceModals
+          activeModal={activeModal}
+          svgRef={svgRef}
+          onExportKadro={handleExportKadro}
+          onClose={() => setActiveModal(null)}
+        />
 
         <StatusBar onFitToContent={handleFitToContent} />
       </div>
