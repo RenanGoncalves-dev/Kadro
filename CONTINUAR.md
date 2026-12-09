@@ -1,7 +1,7 @@
 # Guia de Continuidade — Kadro
 
 > **Última atualização:** 2026-12-09
-> **Status atual:** Código compilando (`pnpm typecheck` e `pnpm build` OK) e **24/24 testes unitários passando** (`pnpm test`). Fases 1 a 7 100% concluídas (incluindo Tauri v2 e PWA Offline).
+> **Status atual:** Código compilando (`pnpm typecheck` e `pnpm build` OK) e **24/24 testes unitários passando** (`pnpm test`). Fases 1 a 7 e GitHub Actions CI/CD concluídos.
 
 ---
 
@@ -39,25 +39,24 @@
 - Conector de IA 100% *opt-in* (`runOptionalAiPrompt`) compatível com **Ollama local** ou endpoint OpenAI-compatible, com aviso explícito de que sugestões de IA não substituem validação formal.
 - Componentes de UI integrados em `@kadro/ui`: `CodeSyncPanel.tsx`, `TopBar.tsx`, `LeftSidebar.tsx`, `RightInspector.tsx` e modais (`ExportModal`, `TemplatesAndVersionsModal`, `DocumentationModal`, `OptionalAiModal`).
 
-### Fase 7 — Distribuição Multiplataforma (100% concluída)
+### Fase 7 — Distribuição Multiplataforma & CI/CD (100% concluída)
 - **Desktop Linux & Windows (Tauri v2)** em `apps/desktop/`: Configuração de `Cargo.toml`, `tauri.conf.json`, `main.rs`, `lib.rs` e capabilities.
 - **PWA Offline** em `apps/web/`: `manifest.webmanifest` e Service Worker (`sw.js` gerado via Vite).
+- **GitHub Actions (`.github/workflows/ci.yml`)**: Automação de `typecheck`, `test` e `build` em pushes e PRs.
 - **Documentação & Verificação**: `README.md` atualizado, typecheck estrito e 24/24 testes unitários passando.
 
 ---
 
 ## 2. Onde continuar (Próximo Passo Pendente)
 
-### Passo C — Publicação e Versionamento no GitHub
-1. **Configuração do Git Remote**:
+### Passo C.2 — Publicação e Versionamento no GitHub
+1. **Configuração do Git Remote e Push**:
    - Criar repositório `kadro` no GitHub.
    - Adicionar remote e enviar o código fonte:
      ```bash
      git remote add origin https://github.com/<SEU_USUARIO>/kadro.git
      git push -u origin main
      ```
-2. **CI/CD opcional (GitHub Actions)**:
-   - Configurar workflow para build, typecheck e testes automáticos em PRs e pushes.
 
 ---
 
