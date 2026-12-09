@@ -5,35 +5,27 @@ Plataforma gratuita, open source e *offline-first* para criação, edição, org
 ## Princípios
 
 - **100% gratuito e open source (MIT)** para uso pessoal, acadêmico e profissional.
-- **Privacidade local:** armazenamento local por padrão (`IndexedDB` na Web; SQLite/`.kadro` planejado no Desktop via Tauri), zero telemetria e zero dependência de nuvem.
+- **Privacidade local:** armazenamento local por padrão (`IndexedDB` na Web e desktop nativo via Tauri), zero telemetria e zero dependência de nuvem.
 - **Sem marca d'água** e sem limites artificiais de projetos, diagramas ou elementos.
 
-## Estado Atual do Projeto
+## Arquitetura & Módulos (100% Concluído — Fases 1 a 7)
 
-### Disponível (Fase 1 — Fundação)
-- Monorepo modular TypeScript `strict` (`@kadro/core`, `@kadro/storage`, `@kadro/engine`, `@kadro/ui`, `@kadro/web`).
-- Modelo canônico versionado (`schemaVersion: 1`) validado com `Zod`.
-- Motor gráfico inicial em SVG com área infinita, pan (`Espaço + arraste`, botão do meio ou modo Mão), zoom centrado no cursor (`Ctrl + Scroll` e controles na barra inferior), grade configurável (`Pontos`, `Linhas`, `Nenhuma`) e `Snap`.
-- Inserção de formas básicas (`Retângulo`, `Processo`, `Início / Fim`, `Decisão`, `Texto`), arraste, seleção, edição inline de texto (duplo clique), bloqueio, propriedades de geometria e aparência.
-- Histórico Undo/Redo (`Ctrl+Z` / `Ctrl+Y` / `Ctrl+Shift+Z`).
-- Sistema de projetos locais, múltiplos diagramas, múltiplas páginas, duplicação de projetos e busca offline em `IndexedDB` (Dexie).
-- Exportação e importação validada no formato aberto `.kadro` (JSON).
-- Tema Claro e Tema Escuro com persistência local.
-
-### Planejado (Próximas Fases)
-- **Fase 2:** Redimensionamento por alças, rotação visual, seleção por caixa (marquee), agrupamento, camadas, conectores inteligentes com âncoras, guias inteligentes, alinhamento/distribuição, minimap e atalhos personalizáveis.
-- **Fase 3:** Fluxogramas completos, UML, Modelagem ER / Banco de Dados (com geração SQL por SGBD), Arquitetura de Software, Redes, Mapas Mentais e bibliotecas customizadas.
-- **Fase 4:** Interoperabilidade (Mermaid, DBML, SQL, PlantUML, SVG sanitizado, PNG, JPEG, PDF vetorial).
-- **Fase 5:** Documentação automática (Markdown, HTML, PDF), templates e histórico de versões.
-- **Fase 6:** BPMN 2.0 progressivo, plugins, colaboração opcional (CRDT) e conector de IA local opcional.
-- **Fase 7:** Empacotamento Desktop nativo (Tauri v2 para Linux `.deb`/`.AppImage` e Windows `.msi`).
+- **`@kadro/core`**: Modelo canônico versionado (`schemaVersion: 1`), validação rigorosa com `Zod`, utilitários geométricos e gerenciamento de histórico (`HistoryManager` para Undo/Redo).
+- **`@kadro/storage`**: Adaptadores de armazenamento desacoplados (`IndexedDB` via Dexie, `MemoryAdapter`) e serialização robusta do formato aberto `.kadro`.
+- **`@kadro/engine`**: Motor gráfico SVG com suporte a pan, zoom centrado no cursor, grade configurável, conectores inteligentes (`straight`, `orthogonal`, `curved`), 8 alças de redimensionamento, rotação, seleção por marquee, guias inteligentes, alinhamento/distribuição, agrupamento, camadas, comentários e minimap interativo.
+- **`@kadro/diagrams`**: Catálogo completo de formas e templates (Fluxogramas, UML, Banco de Dados/ER, Arquitetura/Redes, BPMN 2.0) e validadores semânticos reais.
+- **`@kadro/interop`**: Geração e parser de SQL multi-SGBD (PostgreSQL, MySQL, MariaDB, SQLite, SQL Server), DBML, Mermaid, PlantUML e exportação visual sanitizada (SVG, PNG, JPEG, PDF).
+- **`@kadro/docs-gen`**: Gerador automático de documentação técnica em Markdown e HTML standalone.
+- **`@kadro/plugins`**: Sistema de plugins extensível e conector de IA 100% *opt-in* para Ollama / OpenAI-compatible.
+- **`apps/web`**: Aplicação Web baseada em Vite + React 19 + Tailwind CSS v4 com suporte PWA Offline (Service Worker e Manifesto).
+- **`apps/desktop`**: Empacotamento nativo multiplataforma com Tauri v2 (Linux `.deb`/`.AppImage` e Windows `.msi`).
 
 ## Como Executar
 
 ```bash
-pnpm install
-pnpm dev       # Inicia o app Web em http://localhost:5173
-pnpm test      # Executa testes automatizados (Vitest)
-pnpm typecheck # Verifica tipagem rigorosa em todos os pacotes
-pnpm build     # Compila o bundle de produção
+pnpm install    # Instala as dependências do monorepo
+pnpm dev        # Inicia a aplicação web em ambiente de desenvolvimento (http://localhost:5173)
+pnpm test       # Executa os testes unitários automatizados (Vitest)
+pnpm typecheck  # Executa a verificação estrita de tipos TypeScript em todos os pacotes
+pnpm build      # Compila os pacotes e gera o bundle de produção
 ```

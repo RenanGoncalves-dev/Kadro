@@ -1,7 +1,7 @@
 # Guia de Continuidade — Kadro
 
-> **Última atualização:** 2026-12-07
-> **Status atual:** Código compilando (`pnpm typecheck` e `pnpm build` OK) e **24/24 testes unitários passando** (`pnpm test`).
+> **Última atualização:** 2026-12-09
+> **Status atual:** Código compilando (`pnpm typecheck` e `pnpm build` OK) e **24/24 testes unitários passando** (`pnpm test`). Fases 1 a 7 100% concluídas (incluindo Tauri v2 e PWA Offline).
 
 ---
 
@@ -13,7 +13,7 @@
 - `@kadro/storage`: `StorageAdapter` desacoplado, `IndexedDbStorageAdapter` (Dexie offline-first), `MemoryStorageAdapter` e serialização/validação `.kadro` (JSON).
 - `@kadro/web`: Aplicativo Web funcional com Vite + React 19 + Tailwind CSS v4 (Tema Claro/Escuro, salvamento automático local).
 
-### Fase 2 — Editor Visual (Motor 100% pronto; UI parcial)
+### Fase 2 — Editor Visual (Motor e UI 100% prontos)
 - `@kadro/engine`:
   - Canvas SVG infinito com pan, zoom centrado no cursor e grade configurável.
   - Conectores inteligentes (`straight`, `orthogonal`, `curved`), marcadores UML/BPMN e pontos de ancoragem (`top`, `right`, `bottom`, `left`).
@@ -37,52 +37,31 @@
 ### Fase 6 — Plugins & IA Opcional (`@kadro/plugins` 100% pronto)
 - `PluginRegistry` extensível.
 - Conector de IA 100% *opt-in* (`runOptionalAiPrompt`) compatível com **Ollama local** ou endpoint OpenAI-compatible, com aviso explícito de que sugestões de IA não substituem validação formal.
-- Componentes de UI já criados em `@kadro/ui`: `CodeSyncPanel.tsx` e `Modals.tsx` (`ExportModal`, `TemplatesAndVersionsModal`, `DocumentationModal`, `OptionalAiModal`).
+- Componentes de UI integrados em `@kadro/ui`: `CodeSyncPanel.tsx`, `TopBar.tsx`, `LeftSidebar.tsx`, `RightInspector.tsx` e modais (`ExportModal`, `TemplatesAndVersionsModal`, `DocumentationModal`, `OptionalAiModal`).
+
+### Fase 7 — Distribuição Multiplataforma (100% concluída)
+- **Desktop Linux & Windows (Tauri v2)** em `apps/desktop/`: Configuração de `Cargo.toml`, `tauri.conf.json`, `main.rs`, `lib.rs` e capabilities.
+- **PWA Offline** em `apps/web/`: `manifest.webmanifest` e Service Worker (`sw.js` gerado via Vite).
+- **Documentação & Verificação**: `README.md` atualizado, typecheck estrito e 24/24 testes unitários passando.
 
 ---
 
-## 2. Onde continuar amanhã (Próximos Passos Exatos)
+## 2. Onde continuar (Próximo Passo Pendente)
 
-### Passo A — Conectar os novos painéis na UI (`packages/ui`)
-1. **`TopBar.tsx`**: adicionar ferramenta `Conectar (C)`, seletor de modo (`Visual | Código | Dividido`) e botões para abrir `Templates & Versões`, `Documentação`, `Exportar` (modal completo PNG/SVG/JPEG/PDF) e `IA Local`.
-2. **`LeftSidebar.tsx`**:
-   - Trocar a lista de 5 formas básicas pelo `SHAPE_CATALOG` completo (com filtro de busca e categorias).
-   - Adicionar painel de **Camadas** (criar, ocultar/exibir, bloquear/desbloquear, excluir).
-   - Adicionar aba **Buscar no Canvas** (clicar no resultado chama `focusNode`).
-3. **`RightInspector.tsx`**:
-   - Editor de colunas SQL quando `node.type === 'db-table'`.
-   - Editor de atributos/métodos quando `node.type === 'uml-class' | 'uml-interface'`.
-   - Painel de propriedades de **Conector** quando uma aresta estiver selecionada (rótulo, multiplicidade, roteamento, tracejado, setas).
-   - Botões de **Alinhamento/Distribuição/Agrupamento** quando 2+ nós estiverem selecionados.
-   - Painel de **Comentários** do nó e lista de **Avisos de Validação** (BPMN/BD) quando nada estiver selecionado.
-4. **`KadroWorkspace.tsx`**: integrar `CodeSyncPanel` (nos modos `Código` e `Dividido`) e os 4 modais de `Modals.tsx`, passando `svgElementRef` para o `CanvasViewport`.
-
-### Passo B — Fase 7 (Distribuição Multiplataforma)
-1. **Desktop Linux & Windows (Tauri v2)** em `apps/desktop/`:
-   - Criar `Cargo.toml`, `tauri.conf.json`, `src/main.rs`, `src/lib.rs` e capabilities de segurança.
-   - *Nota Linux (Ubuntu 24.04):* antes de compilar o binário Linux nativo, instalar as libs do sistema:
+### Passo C — Publicação e Versionamento no GitHub
+1. **Configuração do Git Remote**:
+   - Criar repositório `kadro` no GitHub.
+   - Adicionar remote e enviar o código fonte:
      ```bash
-     sudo apt update && sudo apt install -y libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf
+     git remote add origin https://github.com/<SEU_USUARIO>/kadro.git
+     git push -u origin main
      ```
-2. **PWA Offline** em `apps/web/`: adicionar `manifest.webmanifest` e Service Worker para instalação offline no navegador.
-3. **Testes E2E (Playwright)** e revisão final da documentação (`README.md`, `docs/architecture.md`).
+2. **CI/CD opcional (GitHub Actions)**:
+   - Configurar workflow para build, typecheck e testes automáticos em PRs e pushes.
 
 ---
 
-## 3. Como enviar para um novo repositório no GitHub
-
-O GitHub CLI (`gh`) não está instalado neste ambiente, então crie um repositório vazio chamado `kadro` em https://github.com/new e execute:
-
-```bash
-git remote add origin https://github.com/<SEU_USUARIO>/kadro.git
-git push -u origin main
-```
-
-*(Ou, se preferir instalar o `gh`: `sudo apt install gh && gh auth login && gh repo create kadro --public --source=. --push`.)*
-
----
-
-## 4. Comandos úteis ao retomar
+## 3. Comandos úteis ao retomar
 
 ```bash
 pnpm dev        # Sobe o app Web em http://localhost:5173
